@@ -1,4 +1,4 @@
 uiautomator2
 opencv-python-headless
 numpy
-
+adbutils
