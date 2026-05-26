@@ -21,7 +21,7 @@ class ADB:
         if not self.d: return None
         return self.d(text=text)
 
-    def find_image(self, screen_path=None, target_path="file.png", threshold=0.7, target_origin=(1080, 2400)):
+    def find_image(self, screen_path=None, target_path="file.png", threshold=0.1, target_origin=(1080, 2400)):
         if screen_path:
             screen = cv2.imread(screen_path, cv2.IMREAD_COLOR)
         else:
@@ -42,7 +42,7 @@ class ADB:
 
         scale = min(screen_w / origin_w, screen_h / origin_h)
 
-        target_resized = cv2.resize(target, (int(target.shape[1] * scale), int(target.shape[0] * scale)))
+        target_resized = cv2.resize(target, (int(target.shape[1] * scale), int(target.shape[0] * scale)), interpolation=cv2.INTER_CUBIC)
 
         result = cv2.matchTemplate(screen, target_resized, cv2.TM_CCOEFF_NORMED)
         min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
@@ -81,11 +81,13 @@ class ADB:
     def get_device_resolution(self):
         if self.d:
             info = self.d.info
-            # info.get("displayWidth") và info.get("displayHeight")
             return info.get("displayWidth"), info.get("displayHeight")
         return None, None
 
     def dump_xml(self, compressed: bool=False, pretty: bool=True, max_depth: int=50):
         if not self.d: return None
         return self.d.dump_hierarchy(compressed=compressed, pretty=pretty, max_depth=max_depth)
+
+    def open_url(self, url: str):
+        return self.d.open_url(url)
 
